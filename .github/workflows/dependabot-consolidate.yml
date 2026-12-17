@@ -11,7 +11,7 @@ on:
     inputs:
       node-version:
         type: string
-        default: '22'
+        default: '24'
       plugin-ref:
         description: Version of this plugin's marketplace to install.
         type: string
@@ -50,16 +50,16 @@ jobs:
       pull-requests: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ inputs.node-version }}
           cache: pnpm
       - name: Check out this plugin at the requested version
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: SarayBalbuena/repo-standards-plugin
           ref: ${{ inputs.plugin-ref }}
