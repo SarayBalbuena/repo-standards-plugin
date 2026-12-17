@@ -53,6 +53,7 @@
   - **Dado** un repo que llama a `dependabot-consolidate.yml@v1` con `secrets: inherit` y tiene `CLAUDE_CODE_OAUTH_TOKEN`
   - **Cuando** el miércoles a las 08:00 UTC hay PR abiertos de Dependabot
   - **Entonces** se abre un único PR `[CHORE] - Consolidate dependency updates (YYYY-MM-DD)`, se cierran los PR incluidos y el PR consolidado no se mergea. Con 0 PR de Dependabot el job `consolidate` no corre. `derived`: "tema de consolidacion del dependabot"
+  - *Revisión 2026-12-17*: si al terminar no hay ningún PR `chore/dependabot-updates-*` abierto, el job falla con "No open chore/dependabot-updates-* PR after the run…"; sin `DEPENDABOT_PR_TOKEN` avisa de que el CI no correrá en el PR. Antes terminaba en verde sin PR (backend, run 50069519293).
 
 - [ ] **AC-09: CI común** `layer: ac`
   - **Dado** un repo que llama a `ci-node-pnpm.yml@v1`

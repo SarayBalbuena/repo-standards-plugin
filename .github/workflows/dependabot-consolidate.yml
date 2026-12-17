@@ -70,6 +70,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Need a token that can open PRs and trigger CI
+        env:
+          HAS_PAT: ${{ secrets.DEPENDABOT_PR_TOKEN != '' }}
+        run: |
+          if [ "$HAS_PAT" != "true" ]; then
+            echo "::warning::DEPENDABOT_PR_TOKEN is not set: the consolidated PR is opened with GITHUB_TOKEN, so CI will not run on it and required checks will block the merge. The repo must also allow GitHub Actions to create pull requests."
+          fi
       - name: Run the consolidate-dependabot skill
         uses: anthropics/claude-code-action@v1
         env:
@@ -92,3 +99,14 @@ jobs:
             --max-turns 100
             --allowedTools "Bash(git:*),Bash(gh:*),Bash(pnpm:*),Bash(python3:*),Bash(date:*),Bash(echo:*),Bash(tail:*),Bash(head:*),Bash(cat:*),Read,Edit,Write,Glob,Grep,Skill"
             --disallowedTools "Bash(gh pr merge:*),Bash(gh api:*)"
+      - name: Fail when no consolidated PR was opened
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prs=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+            --search "head:chore/dependabot-updates-" --json number,url --jq '.[].url')
+          if [ -z "$prs" ]; then
+            echo "::error::No open chore/dependabot-updates-* PR after the run. Check that DEPENDABOT_PR_TOKEN is set, or that GitHub Actions may create pull requests."
+            exit 1
+          fi
+          echo "Consolidated PR: $prs"
