@@ -95,7 +95,7 @@ Pass the body with `gh pr create --base main --title "[FEAT] - …" --body-file 
 
 ### Stacked PRs
 
-A PR whose base is another PR's branch. Merge bottom first with `--squash` and **without** `--delete-branch` (deleting the base closes the child). Then `gh pr edit <child> --base main` and fix the conflicts the squash leaves with `git merge origin/main`. Never rebase or force-push.
+A PR whose base is another PR's branch. Merge bottom first with `--squash`. Repos have *Automatically delete head branches* on: GitHub deletes the merged branch and moves the child PR to `main` by itself. Never pass `gh pr merge --delete-branch`: that deletion closes the child instead. If the child still targets the old branch, run `gh pr edit <child> --base main`. Fix the conflicts the squash leaves with `git merge origin/main`. Never rebase or force-push.
 
 ## 7. Report
 

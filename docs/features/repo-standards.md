@@ -29,17 +29,20 @@
 - [ ] **AC-04: Formato de commit unificado** `layer: ac` `critical`
   - **Dado** un PR con un commit `Update readme` o `Fix: Capital`
   - **Cuando** corre el check
-  - **Entonces** falla y lista ese commit; `feat(entries): add delete dialog`, `fix: something` y `Merge branch 'main'` pasan. `derived`: "el formato del commit igual para los dos"
+  - **Entonces** falla y lista ese commit; `feat(entries): add delete dialog`, `fix: something`, `Merge branch 'main'`, `Revert "feat: add x"`, `fixup! feat: add x` y `squash! feat: add x` pasan; `Revert stuff` falla. `derived`: "el formato del commit igual para los dos"
+  - *Revisión 2026-12-17*: el CI acepta las mismas excepciones que el hook local (`Revert "`, `fixup! `, `squash! `), que antes rechazaba.
 
 - [ ] **AC-05: Hook local de commit** `layer: regression`
   - **Dado** `.githooks/commit-msg` del esqueleto
   - **Cuando** el mensaje es `Fix: Capital`, `feat: ends with period.` o `update readme`
-  - **Entonces** sale con código 1; con `feat(entries): add delete dialog`, `fix: something` o `Merge branch 'main'` sale con 0. `derived`
+  - **Entonces** sale con código 1; con `feat(entries): add delete dialog`, `fix: something`, `Merge branch 'main'`, `Revert "feat: add x"`, `fixup! feat: add x` o `squash! feat: add x` sale con 0; con `Revert stuff` sale con 1. `tests/test_hooks.py` comprueba que el hook y el CI aceptan y rechazan los mismos mensajes. `derived`
+  - *Revisión 2026-12-17*: `Revert` solo está exento con el formato de `git revert` (`Revert "…"`).
 
 - [ ] **AC-06: Claude no hace commit ni push en main** `layer: regression` `critical`
-  - **Dado** el hook `block-main-commit.sh` del plugin
-  - **Cuando** Claude ejecuta `git commit` o `git push -u origin HEAD` estando en `main`, o `git push origin main` desde cualquier rama
-  - **Entonces** sale con código 2 y el mensaje "Blocked: never …"; en una rama de feature, `git commit` y `git push -u origin HEAD` salen con 0. `derived`
+  - **Dado** el hook `hooks/block_main.py` del plugin, que analiza cada subcomando en el directorio donde corre (`cd <repo> &&`, `git -C <repo>`)
+  - **Cuando** Claude ejecuta `git commit` o `git push -u origin HEAD` en un repo en `main`, o `git push origin main`, `HEAD:main`, `+main` o `--all` desde cualquier rama
+  - **Entonces** sale con código 2 y el mensaje "Blocked: never …"; en una rama de feature, `git commit` y `git push -u origin HEAD` salen con 0, igual que `git push origin v1` desde `main`, `git push -u origin HEAD; gh pr create --base main` y el texto de heredocs o comillas que mencione `git push origin main`. `derived`
+  - *Revisión 2026-12-17*: antes se saltaba con `git -C` y `cd … &&`, y bloqueaba `gh pr create --base main` en el mismo comando que un push.
 
 - [ ] **AC-07: Esqueleto con bootstrap-repo** `layer: ac`
   - **Dado** un repo sin alguno de los ficheros del esqueleto
@@ -55,6 +58,16 @@
   - **Dado** un repo que llama a `ci-node-pnpm.yml@v1`
   - **Cuando** se abre un PR
   - **Entonces** corren `pnpm audit --prod --audit-level=high`, lint, build y `pnpm exec vitest run` (o el `test-command` dado), en ese orden. `derived`
+
+- [ ] **AC-15: Las ramas mergeadas se borran solas** `layer: ac`
+  - **Dado** un repo con *Automatically delete head branches* activado (`delete_branch_on_merge: true`), como hace `bootstrap-repo` tras pedir confirmación
+  - **Cuando** se hace squash and merge de un PR
+  - **Entonces** su rama desaparece del remoto sin `--delete-branch`; si otro PR estaba apilado encima, GitHub lo mueve a `main` en vez de cerrarlo. `derived`: "las ramas se tienen que borrar solas cuando se hace squash and merge"
+
+- [ ] **AC-16: CI del propio plugin** `layer: ac`
+  - **Dado** un PR a `main` en `repo-standards-plugin`
+  - **Cuando** corre `Plugin CI`
+  - **Entonces** ejecuta `python3 -m unittest discover -s tests`, comprueba que todos los JSON y YAML se leen y ejecuta `claude plugin validate .`; si algo falla, el job `verify` falla. `derived`
 
 ## Edge Cases y Validaciones
 - [ ] **AC-10: PR de bots** `layer: ac`
@@ -84,4 +97,5 @@
 
 ## Comprobaciones manuales
 - [ ] `claude plugin validate .` pasa (hoy: solo aviso de icono ausente).
+- [ ] `delete_branch_on_merge` es `true` en backend, frontend y los repos de plugins.
 - [ ] El ruleset `main` está activo en cada repo migrado (sustituye al ruleset `main` desactivado que tienen hoy backend y frontend).

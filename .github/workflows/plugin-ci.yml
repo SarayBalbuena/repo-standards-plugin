@@ -1,0 +1,29 @@
+name: Plugin CI
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: plugin-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Hook and commit rule tests
+        run: python3 -m unittest discover -s tests -v
+      - name: JSON and YAML parse
+        run: |
+          for f in $(git ls-files '*.json'); do python3 -m json.tool "$f" > /dev/null || exit 1; done
+          for f in $(git ls-files '*.yml' '*.yaml'); do ruby -ryaml -e 'YAML.load_file(ARGV[0])' "$f" || exit 1; done
+      - name: Plugin manifest
+        run: npx -y @anthropic-ai/claude-code plugin validate .

@@ -29,6 +29,8 @@ The templates live in this plugin under `${CLAUDE_PLUGIN_ROOT}/templates/`. Two 
 | `templates/claude/settings.json` | `.claude/settings.json` | Add the `deny` rules to the existing list; keep the repo's `allow` rules and hooks. |
 | `templates/github/ruleset-main.json` | GitHub setting, not a file (see *Protect `main`*) | Applied with `gh api` after the PR is merged. |
 
+Also turn on *Automatically delete head branches* (a repo setting, not a file), asking first: `gh api -X PATCH repos/{owner}/{repo} -F delete_branch_on_merge=true`. Merged branches then disappear by themselves, and stacked PRs move to `main`.
+
 Also make sure `package.json` has `"prepare": "[ -d .git ] && git config core.hooksPath .githooks || true"`, and that the hook files are executable (`chmod +x`, `git update-index --chmod=+x`).
 
 ## Steps
