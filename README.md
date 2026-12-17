@@ -25,6 +25,21 @@ Plugin de Claude Code y workflows de GitHub con las normas comunes de mis repos:
 | `dependabot-consolidate.yml` | workflow reutilizable | Ejecuta `consolidate-dependabot` con `claude-code-action` |
 | `templates/` | ficheros | Plantilla de PR, `dependabot.yml`, workflows que llaman a los reutilizables, git hooks, reglas `deny` y el ruleset que protege `main` |
 
+## Issues
+
+Lo pendiente vive en issues de GitHub, nunca en notas sueltas.
+
+| Momento | Qué se hace |
+| --- | --- |
+| Algo se deja para luego ("déjalo como TODO") | Issue con la etiqueta `todo` en el repo donde va el trabajo, con la plantilla `.github/ISSUE_TEMPLATE/todo.md`: contexto, causa, qué decidir, alternativa mientras tanto y cuándo está hecho. |
+| Se empieza a trabajar en ella | Se asigna, lleva la etiqueta `in progress` y la rama es `<tipo>/<número>-<descripcion>`, por ejemplo `fix/78-extra-surnames`. |
+| El PR la termina | `Closes #<número>` en el cuerpo: GitHub la cierra al mergear. |
+| El PR hace solo una parte | `Refs #<número>` y, tras el merge, un comentario en la issue con lo hecho y lo que falta. |
+| Se para sin terminar | Se quita `in progress` y se comenta dónde quedó. |
+| Se hizo por otro lado o se descarta | Se cierra como `completed` o `not planned`, con un comentario que lo explica. |
+
+`pr-conventions` lo comprueba: si la rama empieza por un número, el PR tiene que enlazar esa issue con `Closes`, `Fixes`, `Resolves` o `Refs`.
+
 ## Normas propias de cada repo
 
 Cada repo puede tener `.claude/repo-standards.md` (plantilla en `templates/claude/repo-standards.md`) con lo que solo vale para él: comandos, pasos antes del commit, scopes, secciones extra del PR, cuidados al actualizar dependencias y convenciones de código. Los skills lo leen antes de actuar.
