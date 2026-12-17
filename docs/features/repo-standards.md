@@ -58,7 +58,8 @@
 - [ ] **AC-09: CI común** `layer: ac`
   - **Dado** un repo que llama a `ci-node-pnpm.yml@v1`
   - **Cuando** se abre un PR
-  - **Entonces** corren `pnpm audit --prod --audit-level=high`, lint, build y `pnpm exec vitest run` (o el `test-command` dado), en ese orden. `derived`
+  - **Entonces** corren con Node 24 (o el `node-version` dado) `pnpm audit --prod --audit-level=high`, lint, build y `pnpm exec vitest run` (o el `test-command` dado), en ese orden, con acciones que corren en Node 24 (`actions/checkout@v5`, `actions/setup-node@v5`, `pnpm/action-setup@v5`), sin el aviso de Node 20. `derived`
+  - *Revisión 2026-12-17*: Node 22 → 24 por defecto. "hay que subir node, está en la 20 y eso vulnerable"
 
 - [ ] **AC-15: Las ramas mergeadas se borran solas** `layer: ac`
   - **Dado** un repo con *Automatically delete head branches* activado (`delete_branch_on_merge: true`), como hace `bootstrap-repo` tras pedir confirmación
