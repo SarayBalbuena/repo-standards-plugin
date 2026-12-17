@@ -1,6 +1,6 @@
 {
   "name": "repo-standards",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Normas comunes para los repos: pull requests, commits, ramas, consolidación de Dependabot y esqueleto de .github.",
   "author": {
     "name": "Saray Balbuena"
