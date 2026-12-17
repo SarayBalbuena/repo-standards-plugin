@@ -1,0 +1,11 @@
+{
+  "name": "repo-standards-marketplace",
+  "owner": { "name": "Saray Balbuena" },
+  "plugins": [
+    {
+      "name": "repo-standards",
+      "source": "./",
+      "description": "Normas comunes de PR, commits, ramas, Dependabot y esqueleto de .github."
+    }
+  ]
+}

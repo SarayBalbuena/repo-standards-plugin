@@ -1,0 +1,94 @@
+name: Dependabot consolidation
+
+# Reusable: runs the repo-standards:consolidate-dependabot skill when Dependabot
+# has open PRs. The consolidated PR is never merged automatically.
+#   uses: SarayBalbuena/repo-standards-plugin/.github/workflows/dependabot-consolidate.yml@v1
+#   secrets: inherit
+# Secrets in the calling repo: CLAUDE_CODE_OAUTH_TOKEN (claude setup-token) and,
+# optionally, DEPENDABOT_PR_TOKEN (a PAT, so CI runs on the consolidated PR).
+on:
+  workflow_call:
+    inputs:
+      node-version:
+        type: string
+        default: '22'
+      plugin-ref:
+        description: Version of this plugin's marketplace to install.
+        type: string
+        default: v1
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN:
+        required: true
+      DEPENDABOT_PR_TOKEN:
+        required: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    outputs:
+      count: ${{ steps.count.outputs.count }}
+    steps:
+      - name: Count open Dependabot PRs
+        id: count
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          count=$(gh pr list --repo "$GITHUB_REPOSITORY" --state open \
+            --author "app/dependabot" --json number --jq 'length')
+          echo "Open Dependabot PRs: $count"
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+
+  consolidate:
+    needs: check
+    if: ${{ needs.check.outputs.count != '0' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ inputs.node-version }}
+          cache: pnpm
+      - name: Check out this plugin at the requested version
+        uses: actions/checkout@v4
+        with:
+          repository: SarayBalbuena/repo-standards-plugin
+          ref: ${{ inputs.plugin-ref }}
+          path: .repo-standards-plugin
+      - name: Keep the plugin checkout out of git
+        run: echo ".repo-standards-plugin/" >> .git/info/exclude
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Run the consolidate-dependabot skill
+        uses: anthropics/claude-code-action@v1
+        env:
+          GH_TOKEN: ${{ secrets.DEPENDABOT_PR_TOKEN || github.token }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.DEPENDABOT_PR_TOKEN || github.token }}
+          plugin_marketplaces: ./.repo-standards-plugin
+          plugins: repo-standards@repo-standards-marketplace
+          prompt: |
+            /repo-standards:consolidate-dependabot
+
+            Running unattended in GitHub Actions: do not ask questions, make the
+            decisions the skill describes. NEVER merge the consolidated PR and
+            never enable auto-merge.
+
+            Run one command per Bash call (no `&&`, `;` or loops) and pass PR
+            bodies with `gh pr create --body-file -` and a heredoc.
+          claude_args: |
+            --max-turns 100
+            --allowedTools "Bash(git:*),Bash(gh:*),Bash(pnpm:*),Bash(python3:*),Bash(date:*),Bash(echo:*),Bash(tail:*),Bash(head:*),Bash(cat:*),Read,Edit,Write,Glob,Grep,Skill"
+            --disallowedTools "Bash(gh pr merge:*),Bash(gh api:*)"

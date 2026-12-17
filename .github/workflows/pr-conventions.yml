@@ -1,0 +1,58 @@
+name: PR conventions
+
+# Reusable: call it from each repo with
+#   uses: SarayBalbuena/repo-standards-plugin/.github/workflows/pr-conventions.yml@v1
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  conventions:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check title, branch, body and commits
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_BRANCH: ${{ github.head_ref }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: |
+          fail=0
+          err() { echo "::error::$1"; fail=1; }
+
+          # Bots that write their own titles and bodies
+          case "$PR_AUTHOR" in dependabot*|*'[bot]') echo "Bot PR, skipped."; exit 0 ;; esac
+
+          types='feat|fix|refactor|style|test|docs|chore|perf'
+
+          # Title: [TYPE] - Summary (tags may stack: [CHORE][FEAT] - ...)
+          printf '%s' "$PR_TITLE" | grep -Eq '^(\[(FEAT|FIX|REFACTOR|STYLE|TEST|DOCS|CHORE|PERF)\])+ - [^ ].*[^.]$' \
+            || err "Title must look like '[FEAT] - Short summary': FEAT, FIX, REFACTOR, STYLE, TEST, DOCS, CHORE or PERF; one space around '-'; no trailing period."
+
+          # Branch: <type>/<kebab-desc>
+          printf '%s' "$PR_BRANCH" | grep -Eq "^($types)/[a-z0-9][a-z0-9._-]*$" \
+            || err "Branch must be <type>/<kebab-desc> with type $types."
+
+          # Body: the repo's .github/pull_request_template.md
+          printf '%s' "$PR_BODY" | grep -q '## Context' || err "Body is missing the '## Context' section."
+          printf '%s' "$PR_BODY" | grep -q '## List of changes' || err "Body is missing the '## List of changes' section."
+          printf '%s' "$PR_BODY" | grep -q 'Fixes feature' && err "Remove the template placeholder 'Fixes feature'."
+          printf '%s' "$PR_BODY" | grep -q 'Please include a short summary' && err "Remove the template placeholder 'Please include a short summary…'."
+          printf '%s' "$PR_BODY" | grep -Eq '^- +\[[xX]\] ' || err "Tick at least one box under '# Type of change'."
+
+          # Commits: Conventional Commits, <type>(<scope>)?: summary (merge commits are exempt)
+          bad=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json commits \
+                  --jq '.commits[].messageHeadline' \
+                | grep -Ev '^Merge ' \
+                | grep -Ev "^($types)(\([a-z0-9._-]+\))?!?: [^A-Z].*[^.]$" || true)
+          if [ -n "$bad" ]; then
+            err "Commits must be '<type>(<scope>): lowercase summary' (scope optional, no trailing period). These are not:"
+            printf '%s\n' "$bad" | sed 's/^/  - /'
+          fi
+
+          exit "$fail"
