@@ -16,6 +16,7 @@ Read `.claude/repo-standards.md` first if the repo has it. Its rules extend thes
 - **Never commit or push on `main`.** Never force-push. Never merge, and never enable auto-merge, unless the user asks for that specific merge.
 - **Never stage** `.env*` (except `.env.example`), `coverage/`, `dist/`, `.idea/` or anything that looks like a secret. Stage explicit paths, never `git add -A`.
 - Report real verification results. Never claim a check passed if it failed or did not run.
+- **Write everything in English**: commit messages, PR titles and bodies, issues and comments, docs and acceptance criteria, code comments. Do this even when the user writes to you in another language; only your replies to the user follow their language. Quote the user's words in English too.
 
 ## 0. Inspect
 

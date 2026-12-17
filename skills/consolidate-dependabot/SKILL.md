@@ -20,6 +20,7 @@ Read `.claude/repo-standards.md` first if the repo has it. Its rules extend thes
 - Don't push to the `dependabot/*` branches. Don't force-push.
 - Never stage `.env*`, `coverage/`, `dist/`, `.idea/`. Stage explicit paths.
 - Report real verification results. Never claim green for a step that failed or was skipped.
+- **Write everything in English**: commit messages, PR titles and bodies, issues and comments, docs and acceptance criteria, code comments. Do this even when the user writes to you in another language; only your replies to the user follow their language. Quote the user's words in English too.
 
 ## 1. Discover
 
