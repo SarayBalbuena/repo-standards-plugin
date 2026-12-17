@@ -91,6 +91,16 @@
   - **Cuando** corre `pr-conventions`
   - **Entonces** falla con "Branch is for issue #78: add 'Closes #78' (or 'Refs #78' …)" si el cuerpo no tiene `Closes|Fixes|Resolves|Refs #78`; `Closes #789` no cuenta; una rama sin número al principio no lo exige. `derived`
 
+- [ ] **AC-21: Review before the PR** `layer: ac`
+  - **Given** a change ready to commit in any of the repos
+  - **When** Claude opens the PR with `create-pull-request`
+  - **Then** before the commit the repo's reviewer agent runs (or `/code-review` if the repo has none), its findings are fixed in the same branch, and the PR body says the review ran and what it found. `derived`: "this should go in the plugins so the backend does it too"
+
+- [ ] **AC-22: Everything written in English** `layer: ac`
+  - **Given** a user who asks in Spanish or any other language
+  - **When** Claude writes commits, PR titles and bodies, issues, docs, acceptance criteria or code comments through these skills
+  - **Then** all of it is in English; only Claude's replies to the user follow the user's language. `derived`: "it has to always write it in English, even if I ask in Spanish"
+
 ## Edge Cases y Validaciones
 - [ ] **AC-10: PR de bots** `layer: ac`
   - **Dado** un PR abierto por `dependabot[bot]` u otro `*[bot]`

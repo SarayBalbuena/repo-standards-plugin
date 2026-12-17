@@ -16,6 +16,7 @@ Read `.claude/repo-standards.md` first if the repo has it. Its rules extend thes
 - **Never commit or push on `main`.** Never force-push. Never merge, and never enable auto-merge, unless the user asks for that specific merge.
 - **Never stage** `.env*` (except `.env.example`), `coverage/`, `dist/`, `.idea/` or anything that looks like a secret. Stage explicit paths, never `git add -A`.
 - Report real verification results. Never claim a check passed if it failed or did not run.
+- **Write everything in English**: commit messages, PR titles and bodies, issues and comments, docs and acceptance criteria, code comments. Do this even when the user writes to you in another language; only your replies to the user follow their language. Quote the user's words in English too.
 
 ## 0. Inspect
 
@@ -61,7 +62,11 @@ pnpm run build
 pnpm exec vitest run     # never a watch-mode `pnpm test`
 ```
 
-If the repo has a `verify-code` skill or a `code-reviewer` agent, run it first. A failure caused by this change → fix it. A failure that also happens on `main` → stop and report it with the output.
+If the repo has a `verify-code` skill, run it first. A failure caused by this change → fix it. A failure that also happens on `main` → stop and report it with the output.
+
+## 3b. Review
+
+Before committing, review the change: run the repo's reviewer agent (`code-reviewer` or the one `.claude/repo-standards.md` names), or `/code-review` when the repo has none. Fix what it finds in the same branch and run step 3 again if you changed code. In the PR body (step 6) say that the review ran and what it found. If it could not run, say that instead.
 
 ## 4. Commit (Conventional Commits)
 
