@@ -91,6 +91,11 @@
   - **Cuando** corre `pr-conventions`
   - **Entonces** falla con "Branch is for issue #78: add 'Closes #78' (or 'Refs #78' …)" si el cuerpo no tiene `Closes|Fixes|Resolves|Refs #78`; `Closes #789` no cuenta; una rama sin número al principio no lo exige. `derived`
 
+- [ ] **AC-21: Revisión antes del PR** `layer: ac`
+  - **Dado** un cambio listo para commit en cualquiera de los repos
+  - **Cuando** Claude abre el PR con `create-pull-request`
+  - **Entonces** antes del commit se pasa el agente de revisión del repo (o `/code-review` si no tiene), se arreglan los hallazgos en la misma rama y el cuerpo del PR dice que la revisión se hizo y qué encontró. `derived`: "esto no debería ir en los plugins para que también lo hagan en backend"
+
 ## Edge Cases y Validaciones
 - [ ] **AC-10: PR de bots** `layer: ac`
   - **Dado** un PR abierto por `dependabot[bot]` u otro `*[bot]`

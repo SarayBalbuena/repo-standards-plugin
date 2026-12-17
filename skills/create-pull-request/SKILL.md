@@ -61,7 +61,11 @@ pnpm run build
 pnpm exec vitest run     # never a watch-mode `pnpm test`
 ```
 
-If the repo has a `verify-code` skill or a `code-reviewer` agent, run it first. A failure caused by this change → fix it. A failure that also happens on `main` → stop and report it with the output.
+If the repo has a `verify-code` skill, run it first. A failure caused by this change → fix it. A failure that also happens on `main` → stop and report it with the output.
+
+## 3b. Review
+
+Before committing, review the change: run the repo's reviewer agent (`code-reviewer` or the one `.claude/repo-standards.md` names), or `/code-review` when the repo has none. Fix what it finds in the same branch and run step 3 again if you changed code. In the PR body (step 6) say that the review ran and what it found. If it could not run, say that instead.
 
 ## 4. Commit (Conventional Commits)
 
