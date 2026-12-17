@@ -84,7 +84,8 @@
 - [ ] **AC-19: Issue lifecycle** `layer: ac`
   - **Given** pending work in one of the repos
   - **When** it is left for later, started, finished with a PR, done only in part or dropped
-  - **Then** there is an issue labelled `todo` (template `.github/ISSUE_TEMPLATE/todo.md`); when work starts it is assigned and labelled `in progress` and the branch is `<type>/<number>-…`; the PR that finishes it says `Closes #<number>` and the merge closes it; a partial one says `Refs #<number>` and leaves a comment with what is left; if dropped it is closed as `not planned` with the reason. `derived`: "for issues that are done or in progress, put rules where they belong"
+  - **Then** there is an issue labelled `todo` (template `.github/ISSUE_TEMPLATE/todo.md`); when work starts it is assigned and labelled `in progress` and the branch is `<type>/<number>-…`; the PR that finishes it says `Closes #<number>`, the merge closes it and `in progress` is removed after the merge, so no closed issue keeps it; a partial one says `Refs #<number>` and leaves a comment with what is left; if dropped it is closed as `not planned` with the reason. `derived`: "for issues that are done or in progress, put rules where they belong"
+  - *Revision 2026-12-17*: `in progress` is removed after the merge; GitHub kept it on #10 once closed.
 
 - [ ] **AC-20: CI requires the issue link** `layer: regression`
   - **Given** a PR from `fix/78-extra-surnames`

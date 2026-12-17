@@ -112,10 +112,10 @@ Pending work lives in GitHub issues (label `todo`, template `.github/ISSUE_TEMPL
 | --- | --- |
 | Something is left for later ("déjalo como TODO") | `gh issue create --label todo` in the repo where the work belongs, with context, why, what to decide, workaround and done-when. Give the user the link. |
 | Work on it starts | `gh issue edit <N> --add-assignee "@me" --add-label "in progress"`; branch `<type>/<N>-…`. |
-| The PR finishes it | `Closes #N` in the body; the merge closes it. Nothing else. |
-| The PR does only part | `Refs #N` in the body, and after the merge `gh issue comment <N>` with what is done and what is left; keep `in progress` only while someone works on it. |
+| The PR finishes it | `Closes #N` in the body; the merge closes it. GitHub keeps the labels, so after the merge run `gh issue edit <N> --remove-label "in progress"`. |
+| The PR does only part | `Refs #N` in the body, and after the merge `gh issue comment <N>` with what is done and what is left; keep `in progress` only while someone works on it, otherwise remove it. |
 | Work stops without finishing | `gh issue edit <N> --remove-label "in progress"` and a comment with where it was left. |
-| Done another way, or dropped | `gh issue close <N> --reason completed` or `--reason "not planned"`, with a comment that says why and links the commit or PR. |
+| Done another way, or dropped | `gh issue close <N> --reason completed` or `--reason "not planned"`, with a comment that says why and links the commit or PR; remove `in progress` if it has it. |
 
 ### Stacked PRs
 

@@ -34,7 +34,7 @@ Pending work lives in GitHub issues, never in loose notes.
 | --- | --- |
 | Something is left for later ("leave it as a TODO") | An issue labelled `todo` in the repo where the work belongs, from the template `.github/ISSUE_TEMPLATE/todo.md`: context, cause, what to decide, workaround meanwhile and when it is done. |
 | Work on it starts | Assign it, label it `in progress`, and name the branch `<type>/<number>-<description>`, for example `fix/78-extra-surnames`. |
-| The PR finishes it | `Closes #<number>` in the body: GitHub closes it on merge. |
+| The PR finishes it | `Closes #<number>` in the body: GitHub closes it on merge. GitHub keeps the labels, so remove `in progress` after the merge. |
 | The PR does only part | `Refs #<number>` and, after the merge, a comment on the issue with what is done and what is left. |
 | Work stops unfinished | Remove `in progress` and comment where it was left. |
 | Done another way, or dropped | Close it as `completed` or `not planned`, with a comment that explains why. |
