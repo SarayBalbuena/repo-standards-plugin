@@ -71,6 +71,16 @@
   - **Cuando** corre `Plugin CI`
   - **Entonces** ejecuta `python3 -m unittest discover -s tests`, comprueba que todos los JSON y YAML se leen y ejecuta `claude plugin validate .`; si algo falla, el job `verify` falla. `derived`
 
+- [ ] **AC-17: Normas propias del repo** `layer: ac`
+  - **Dado** un repo con `.claude/repo-standards.md` que pide, por ejemplo, `pnpm lint:fix` antes de lint y el skill `verify-code` antes de cada commit
+  - **Cuando** se ejecuta `repo-standards:create-pull-request` o `consolidate-dependabot`
+  - **Entonces** el skill lee ese fichero antes de actuar y ejecuta esos pasos y comandos además de los comunes; si el fichero pidiera relajar una regla dura (commit en `main`, force push, merge sin petición), aplica la regla dura y lo dice. `derived`: "se añade algo que haya algún archivo para añadir las normas propias extendidas"
+
+- [ ] **AC-18: Sin copias de los skills comunes** `layer: ac`
+  - **Dado** un repo con copias propias de `create-pull-request` o `consolidate-dependabot` en `.claude/skills/`
+  - **Cuando** se ejecuta `bootstrap-repo` y el usuario lo acepta
+  - **Entonces** todo lo propio de esas copias pasa a `.claude/repo-standards.md` y las copias se borran, de modo que se usan los skills del plugin. `derived`: "las skills repetidas deben utilizar lo nuevo"
+
 ## Edge Cases y Validaciones
 - [ ] **AC-10: PR de bots** `layer: ac`
   - **Dado** un PR abierto por `dependabot[bot]` u otro `*[bot]`

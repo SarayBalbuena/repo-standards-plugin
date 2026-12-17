@@ -25,6 +25,13 @@ Plugin de Claude Code y workflows de GitHub con las normas comunes de mis repos:
 | `dependabot-consolidate.yml` | workflow reutilizable | Ejecuta `consolidate-dependabot` con `claude-code-action` |
 | `templates/` | ficheros | Plantilla de PR, `dependabot.yml`, workflows que llaman a los reutilizables, git hooks, reglas `deny` y el ruleset que protege `main` |
 
+## Normas propias de cada repo
+
+Cada repo puede tener `.claude/repo-standards.md` (plantilla en `templates/claude/repo-standards.md`) con lo que solo vale para él: comandos, pasos antes del commit, scopes, secciones extra del PR, cuidados al actualizar dependencias y convenciones de código. Los skills lo leen antes de actuar.
+
+- Añade o endurece normas; nunca relaja las comunes (nada en `main`, sin force push, sin merge salvo petición, formato comprobado en CI).
+- Sustituye a las copias de los skills dentro del repo: `bootstrap-repo` pasa lo propio de esas copias a este fichero y las quita, para que siempre se use la versión del plugin.
+
 ## Instalación
 
 ```bash

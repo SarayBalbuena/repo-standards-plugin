@@ -7,6 +7,10 @@ description: Commit pending work and open a GitHub pull request following the sh
 
 The same rules hold in every repo. The `pr-conventions` CI check enforces them, so a PR that skips them fails.
 
+## Repo extensions
+
+Read `.claude/repo-standards.md` first if the repo has it. Its rules extend these: follow them where they add steps, commands, scopes, sections or are stricter. They never relax the hard rules below; if one seems to, follow the hard rule and tell the user.
+
 ## Hard rules
 
 - **Never commit or push on `main`.** Never force-push. Never merge, and never enable auto-merge, unless the user asks for that specific merge.
@@ -48,7 +52,7 @@ On `main`: `git switch -c <type>/<short-kebab-description>` (2–5 words, lowerc
 
 ## 3. Verify
 
-Use the commands in the repo's `CLAUDE.md` (section *Commands*). If it names none, use the `package.json` scripts in CI order:
+Use the commands in `.claude/repo-standards.md` (*Commands*), else the repo's `CLAUDE.md` (section *Commands*). If it names none, use the `package.json` scripts in CI order:
 
 ```bash
 pnpm run lint

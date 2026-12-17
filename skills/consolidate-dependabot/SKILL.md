@@ -7,6 +7,10 @@ description: Combine all open Dependabot PRs/branches into ONE pull request, fix
 
 Dependabot opens several PRs (the `minor-and-patch` group plus one PR per major bump, see `.github/dependabot.yml`). This skill turns them into **one** reviewed PR with everything fixed, and closes the originals.
 
+## Repo extensions
+
+Read `.claude/repo-standards.md` first if the repo has it. Its rules extend these: follow them where they add steps, commands, scopes, sections or are stricter. They never relax the hard rules below; if one seems to, follow the hard rule and tell the user.
+
 ## Hard rules
 
 - **Never merge** the consolidated PR (no `gh pr merge`, no `--auto`, no enabling auto-merge). A human merges it.
@@ -66,7 +70,7 @@ Notes:
 
 ## 4. Verify and fix
 
-Run the repo's checks in CI order: the commands in its `CLAUDE.md` (section *Commands*), or else:
+Run the repo's checks in CI order: the commands in `.claude/repo-standards.md` (*Commands*), else its `CLAUDE.md` (section *Commands*), or else:
 
 ```bash
 pnpm run lint

@@ -26,6 +26,7 @@ The templates live in this plugin under `${CLAUDE_PLUGIN_ROOT}/templates/`. Two 
 | `templates/github/workflows/pr-conventions.yml` | `.github/workflows/pr-conventions.yml` | Replace any local copy of the check. |
 | `templates/github/workflows/dependabot-consolidate.yml` | `.github/workflows/dependabot-consolidate.yml` | Replace a local copy. Tell the user the repo needs the secret `CLAUDE_CODE_OAUTH_TOKEN` (and optionally `DEPENDABOT_PR_TOKEN`); check with `gh secret list`. |
 | `templates/githooks/{pre-commit,commit-msg,pre-push}` | `.githooks/` | Keep repo-specific steps in `pre-commit` (formatter, styleguide) below the main-branch check. `pre-push` should run the repo's own lint/build/test commands. |
+| `templates/claude/repo-standards.md` | `.claude/repo-standards.md` | The repo's own rules that extend the shared skills (commands, scopes, PR extras, dependency notes). Create it when missing; fill it with what the repo's copies of the shared skills and its `CLAUDE.md` say that the shared skills don't. |
 | `templates/claude/settings.json` | `.claude/settings.json` | Add the `deny` rules to the existing list; keep the repo's `allow` rules and hooks. |
 | `templates/github/ruleset-main.json` | GitHub setting, not a file (see *Protect `main`*) | Applied with `gh api` after the PR is merged. |
 
@@ -40,7 +41,7 @@ Also make sure `package.json` has `"prepare": "[ -d .git ] && git config core.ho
 3. Show the user a table: file, status (`ok` / `missing` / `drift`), what would change. In **check** mode stop here.
 4. Apply the missing standards, keeping the repo-specific additions.
 5. Verify: YAML parses (`ruby -ryaml -e 'YAML.load_file(ARGV[0])' <file>`), hooks are executable, the repo's lint/build/test still pass.
-6. Remove skills that duplicate this plugin's (`.claude/skills/create-pr`, `create-pull-request`, `consolidate-dependabot`) only if the user agrees; repo-specific skills stay.
+6. Skills that duplicate this plugin's (`.claude/skills/create-pr`, `create-pull-request`, `consolidate-dependabot`): diff each against the plugin's, move every repo-specific rule into `.claude/repo-standards.md` (nothing may be lost), then remove the copy so the shared skill is used. Ask the user first. Repo-specific skills stay.
 7. Open the PR with the `create-pull-request` skill: `[CHORE] - Adopt the shared repo standards`.
 
 ## Protect `main` (after the standards PR is merged)
