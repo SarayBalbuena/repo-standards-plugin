@@ -10,6 +10,7 @@ Plugin de Claude Code y workflows de GitHub con las normas comunes de mis repos:
 - **Cuerpo de PR**: la plantilla del repo, con `Context`, `List of changes` y `Type of change` marcado.
 - **Tipos**: `feat`, `fix`, `refactor`, `style`, `test`, `docs`, `chore` y `perf`.
 - **Merge**: siempre lo hace una persona. Ni los skills ni los workflows hacen merge.
+- **Ramas mergeadas**: se borran solas (*Automatically delete head branches*). En los PR apilados, GitHub mueve el PR hijo a `main`.
 
 ## Qué incluye
 
@@ -18,7 +19,7 @@ Plugin de Claude Code y workflows de GitHub con las normas comunes de mis repos:
 | `create-pull-request` | skill | Rama, commits, verificación, push y PR según las normas |
 | `consolidate-dependabot` | skill | Une los PR de Dependabot en uno, arregla lo que rompen y cierra los originales |
 | `bootstrap-repo` | skill | Instala el esqueleto en un repo o compara uno existente con él |
-| `block-main-commit` | hook | Bloquea a Claude `git commit` y `git push` en `main` |
+| `block_main.py` | hook | Bloquea a Claude los commits en `main` y los push a `main`. Analiza cada subcomando por separado (`cd`, `git -C`, heredocs), con tests en `tests/` |
 | `pr-conventions.yml` | workflow reutilizable | Comprueba título, rama, cuerpo y commits del PR |
 | `ci-node-pnpm.yml` | workflow reutilizable | lint → build → test, con `pnpm audit` y cobertura opcional |
 | `dependabot-consolidate.yml` | workflow reutilizable | Ejecuta `consolidate-dependabot` con `claude-code-action` |

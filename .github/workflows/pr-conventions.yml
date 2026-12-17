@@ -45,10 +45,10 @@ jobs:
           printf '%s' "$PR_BODY" | grep -q 'Please include a short summary' && err "Remove the template placeholder 'Please include a short summary…'."
           printf '%s' "$PR_BODY" | grep -Eq '^- +\[[xX]\] ' || err "Tick at least one box under '# Type of change'."
 
-          # Commits: Conventional Commits, <type>(<scope>)?: summary (merge commits are exempt)
+          # Commits: Conventional Commits, <type>(<scope>)?: summary (merge, revert, fixup and squash commits are exempt, as in the commit-msg hook)
           bad=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json commits \
                   --jq '.commits[].messageHeadline' \
-                | grep -Ev '^Merge ' \
+                | grep -Ev '^(Merge |Revert "|fixup! |squash! )' \
                 | grep -Ev "^($types)(\([a-z0-9._-]+\))?!?: [^A-Z].*[^.]$" || true)
           if [ -n "$bad" ]; then
             err "Commits must be '<type>(<scope>): lowercase summary' (scope optional, no trailing period). These are not:"
