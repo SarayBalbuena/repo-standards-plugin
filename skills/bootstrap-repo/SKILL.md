@@ -27,6 +27,7 @@ The templates live in this plugin under `${CLAUDE_PLUGIN_ROOT}/templates/`. Two 
 | `templates/github/workflows/dependabot-consolidate.yml` | `.github/workflows/dependabot-consolidate.yml` | Replace a local copy. Tell the user the repo needs the secret `CLAUDE_CODE_OAUTH_TOKEN` (and optionally `DEPENDABOT_PR_TOKEN`); check with `gh secret list`. |
 | `templates/githooks/{pre-commit,commit-msg,pre-push}` | `.githooks/` | Keep repo-specific steps in `pre-commit` (formatter, styleguide) below the main-branch check. `pre-push` should run the repo's own lint/build/test commands. |
 | `templates/claude/settings.json` | `.claude/settings.json` | Add the `deny` rules to the existing list; keep the repo's `allow` rules and hooks. |
+| `templates/github/ruleset-main.json` | GitHub setting, not a file (see *Protect `main`*) | Applied with `gh api` after the PR is merged. |
 
 Also make sure `package.json` has `"prepare": "[ -d .git ] && git config core.hooksPath .githooks || true"`, and that the hook files are executable (`chmod +x`, `git update-index --chmod=+x`).
 
@@ -40,6 +41,18 @@ Also make sure `package.json` has `"prepare": "[ -d .git ] && git config core.ho
 6. Remove skills that duplicate this plugin's (`.claude/skills/create-pr`, `create-pull-request`, `consolidate-dependabot`) only if the user agrees; repo-specific skills stay.
 7. Open the PR with the `create-pull-request` skill: `[CHORE] - Adopt the shared repo standards`.
 
+## Protect `main` (after the standards PR is merged)
+
+`templates/github/ruleset-main.json` is a repository ruleset for the default branch: no deletion, no force push, changes only through a PR merged with squash, conversations resolved, and the checks `verify / verify` and `conventions / conventions` green and up to date. It needs no approvals, so one person can merge their own PRs.
+
+1. **Only after** `ci.yml` and `pr-conventions.yml` call the shared workflows on `main`. The required checks have those names only then; earlier, every PR would wait for a check that never comes.
+2. Confirm the names on the latest PR: `gh pr checks <n>`. If a repo keeps extra jobs, add their names to `required_status_checks`.
+3. Look for an existing ruleset: `gh api repos/{owner}/{repo}/rulesets`. If one is called `main`, show it and replace it (`--method PUT .../rulesets/<id>`); otherwise create it (`--method POST .../rulesets`). Always with `--input templates/github/ruleset-main.json`.
+4. **Ask the user before applying.** It changes a GitHub setting, not a file.
+5. Check it: `gh api repos/{owner}/{repo}/rules/branches/main` lists the rules in force.
+
+The same JSON can be imported by hand in *Settings → Rules → Rulesets → New ruleset → Import a ruleset*.
+
 ## Report
 
-The table from step 3, what changed, what was kept as repo-specific, the secrets the user still has to add, and the PR URL.
+The table from step 3, whether the `main` ruleset is applied, what changed, what was kept as repo-specific, the secrets the user still has to add, and the PR URL.

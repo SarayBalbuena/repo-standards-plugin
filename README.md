@@ -22,7 +22,7 @@ Plugin de Claude Code y workflows de GitHub con las normas comunes de mis repos:
 | `pr-conventions.yml` | workflow reutilizable | Comprueba título, rama, cuerpo y commits del PR |
 | `ci-node-pnpm.yml` | workflow reutilizable | lint → build → test, con `pnpm audit` y cobertura opcional |
 | `dependabot-consolidate.yml` | workflow reutilizable | Ejecuta `consolidate-dependabot` con `claude-code-action` |
-| `templates/` | ficheros | Plantilla de PR, `dependabot.yml`, workflows que llaman a los reutilizables, git hooks y reglas `deny` |
+| `templates/` | ficheros | Plantilla de PR, `dependabot.yml`, workflows que llaman a los reutilizables, git hooks, reglas `deny` y el ruleset que protege `main` |
 
 ## Instalación
 
@@ -45,7 +45,20 @@ jobs:
 
 La consolidación de Dependabot necesita, en cada repo, el secreto `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`). El secreto `DEPENDABOT_PR_TOKEN` es opcional: con un PAT, el CI se ejecuta en el PR consolidado.
 
-Para que el check `PR conventions` bloquee el merge, márcalo como obligatorio en la protección de la rama `main` de cada repo.
+## Protección de `main`
+
+`templates/github/ruleset-main.json` es un *ruleset* de GitHub para la rama por defecto:
+
+- No se puede borrar la rama ni hacer force push.
+- Todo cambio entra por un PR, con merge por squash y las conversaciones resueltas.
+- Los checks `verify / verify` y `conventions / conventions` tienen que estar en verde y al día con `main`.
+- No exige aprobaciones, así que puedes mergear tus propios PR.
+
+`bootstrap-repo` lo aplica después de migrar el repo, porque antes esos checks no existen. A mano se puede importar en *Settings → Rules → Rulesets → New ruleset → Import a ruleset*, o aplicar con:
+
+```bash
+gh api --method POST repos/<owner>/<repo>/rulesets --input templates/github/ruleset-main.json
+```
 
 ## Versiones
 
