@@ -1,0 +1,102 @@
+---
+name: create-pull-request
+description: Commit pending work and open a GitHub pull request following the shared repo standards - creates a <type>/<kebab> branch if on main, writes Conventional Commits, runs the repo's lint/build/test, pushes, and opens the PR with the "[TYPE] - Summary" title and the repo's PR template. Use when asked to "create a PR", "open a pull request", "commit and push", "ship this", "sube esto", "abre un PR", or "/create-pull-request". Never merges.
+---
+
+# Create pull request
+
+The same rules hold in every repo. The `pr-conventions` CI check enforces them, so a PR that skips them fails.
+
+## Hard rules
+
+- **Never commit or push on `main`.** Never force-push. Never merge, and never enable auto-merge, unless the user asks for that specific merge.
+- **Never stage** `.env*` (except `.env.example`), `coverage/`, `dist/`, `.idea/` or anything that looks like a secret. Stage explicit paths, never `git add -A`.
+- Report real verification results. Never claim a check passed if it failed or did not run.
+
+## 0. Inspect
+
+```bash
+git status --short
+git branch --show-current
+git diff --stat && git diff --cached --stat
+git log --oneline main..HEAD
+```
+
+- No changes and no commits ahead of `main` → stop: nothing to open.
+- Changes the current task did not make → ask which to include.
+
+## 1. Classify the change
+
+| type | Use for | PR tag |
+| --- | --- | --- |
+| `feat` | new user-facing functionality | `[FEAT]` |
+| `fix` | bug fix | `[FIX]` |
+| `refactor` | code change with no behaviour change | `[REFACTOR]` |
+| `style` | visual/CSS-only changes | `[STYLE]` |
+| `test` | tests only | `[TEST]` |
+| `docs` | documentation, CLAUDE.md, skills, agents | `[DOCS]` |
+| `chore` | tooling, deps, config, CI, build | `[CHORE]` |
+| `perf` | performance | `[PERF]` |
+
+Optional **scope**: the main area touched, lowercase (`entries`, `auth`, `deps`, `ci`…). Reuse the scopes the repo already has in `git log --oneline -30`.
+
+## 2. Branch
+
+On `main`: `git switch -c <type>/<short-kebab-description>` (2–5 words, lowercase). On a feature branch: stay. If the name exists, add `-2`.
+
+**Keep PRs small.** Run `git diff --stat main...HEAD`. If it mixes unrelated concerns or passes ~500 changed lines (lockfiles excluded), propose a split before opening.
+
+## 3. Verify
+
+Use the commands in the repo's `CLAUDE.md` (section *Commands*). If it names none, use the `package.json` scripts in CI order:
+
+```bash
+pnpm run lint
+pnpm run build
+pnpm exec vitest run     # never a watch-mode `pnpm test`
+```
+
+If the repo has a `verify-code` skill or a `code-reviewer` agent, run it first. A failure caused by this change → fix it. A failure that also happens on `main` → stop and report it with the output.
+
+## 4. Commit (Conventional Commits)
+
+`<type>(<scope>): <imperative summary>`: lowercase start, no trailing period, ≤ 72 chars, scope optional. The `commit-msg` hook and the CI check enforce it.
+
+```
+feat(entries): add delete confirmation dialog
+fix: show 0 min when there are no flights
+chore(deps): bump vitest to 4.1.4
+```
+
+Body optional (the *why*, wrapped at ~72). Breaking change: `feat(api)!: …` plus a `BREAKING CHANGE:` footer. One logical change per commit. Add the attribution trailer the session requires. Use a heredoc (`git commit -F -`) for multi-line messages.
+
+## 5. Push
+
+```bash
+git push -u origin HEAD
+```
+
+## 6. Open the PR
+
+**Title**: `[TYPE] - <Short description in sentence case>`, one space each side of `-`, no trailing period, ≤ ~60 chars. Mixed PRs stack tags: `[CHORE][FEAT] - …`. It becomes the squash commit on `main`.
+
+**Body**: the repo's `.github/pull_request_template.md`, filled in:
+- **Delete** the `# Description` placeholder text (`Fixes feature`, `Please include a short summary…`): the CI check fails on it.
+- Always keep `## Context` and `## List of changes`.
+- Keep `## Testing` and `## Risk and how to revert` when the template has them.
+- Keep the whole `# Type of change` list and tick exactly the matching boxes.
+- `# UI/UX`: describe visual changes, or write "No UI changes."
+
+Pass the body with `gh pr create --base main --title "[FEAT] - …" --body-file -` and a heredoc.
+
+- A PR already exists for the branch (`gh pr view --json url`) → push and report its URL.
+- No reviewers, labels or `--draft` unless asked. Never a bare `@name` in PR text.
+- Append the PR attribution line the session requires.
+
+### Stacked PRs
+
+A PR whose base is another PR's branch. Merge bottom first with `--squash` and **without** `--delete-branch` (deleting the base closes the child). Then `gh pr edit <child> --base main` and fix the conflicts the squash leaves with `git merge origin/main`. Never rebase or force-push.
+
+## 7. Report
+
+Branch, commits (`git log --oneline main..HEAD`), verification results and PR URL.
