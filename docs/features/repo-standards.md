@@ -72,6 +72,16 @@
   - **Cuando** se revisa
   - **Entonces** no contiene skills ni referencias de Bluebox ni de otra organización. `derived`: "solo mis repos de aqui … nada de seat code"
 
+- [ ] **AC-13: Protección de main** `layer: ac` `critical`
+  - **Dado** un repo migrado al que se aplica `templates/github/ruleset-main.json`
+  - **Cuando** se intenta borrar `main`, hacer force push a `main`, hacer push directo a `main`, o mergear un PR con `verify / verify` o `conventions / conventions` en rojo, desactualizado o sin squash
+  - **Entonces** GitHub lo rechaza; un PR con los dos checks en verde, al día y con squash se mergea sin aprobaciones. `gh api repos/<owner>/<repo>/rules/branches/main` lista `deletion`, `non_fast_forward`, `pull_request` y `required_status_checks`. `derived`: "también debería proteger las ramas me haces un .json de configuración"
+
+- [ ] **AC-14: No se aplica antes de migrar** `layer: manual`
+  - **Dado** un repo cuyos checks aún se llaman `test` o `conventions`
+  - **Cuando** se ejecuta `bootstrap-repo`
+  - **Entonces** no aplica el ruleset hasta que `ci.yml` y `pr-conventions.yml` llaman a los workflows comunes en `main`, y pide confirmación antes de aplicarlo. `derived`
+
 ## Comprobaciones manuales
 - [ ] `claude plugin validate .` pasa (hoy: solo aviso de icono ausente).
-- [ ] El check `PR conventions` está marcado como obligatorio en la protección de `main` de cada repo.
+- [ ] El ruleset `main` está activo en cada repo migrado (sustituye al ruleset `main` desactivado que tienen hoy backend y frontend).
