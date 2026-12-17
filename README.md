@@ -1,0 +1,52 @@
+# repo-standards
+
+Plugin de Claude Code y workflows de GitHub con las normas comunes de mis repos: pull requests, commits, ramas, consolidación de Dependabot y el esqueleto de `.github`.
+
+## Normas
+
+- **Ramas**: `<tipo>/<descripcion-en-kebab>`. Nunca se hace commit ni push en `main`.
+- **Commits**: Conventional Commits, `tipo(scope): resumen en minúsculas`, con scope opcional y sin punto final.
+- **Títulos de PR**: `[TIPO] - Resumen`. Es el commit que queda en `main` tras el squash.
+- **Cuerpo de PR**: la plantilla del repo, con `Context`, `List of changes` y `Type of change` marcado.
+- **Tipos**: `feat`, `fix`, `refactor`, `style`, `test`, `docs`, `chore` y `perf`.
+- **Merge**: siempre lo hace una persona. Ni los skills ni los workflows hacen merge.
+
+## Qué incluye
+
+| Pieza | Dónde | Qué hace |
+| --- | --- | --- |
+| `create-pull-request` | skill | Rama, commits, verificación, push y PR según las normas |
+| `consolidate-dependabot` | skill | Une los PR de Dependabot en uno, arregla lo que rompen y cierra los originales |
+| `bootstrap-repo` | skill | Instala el esqueleto en un repo o compara uno existente con él |
+| `block-main-commit` | hook | Bloquea a Claude `git commit` y `git push` en `main` |
+| `pr-conventions.yml` | workflow reutilizable | Comprueba título, rama, cuerpo y commits del PR |
+| `ci-node-pnpm.yml` | workflow reutilizable | lint → build → test, con `pnpm audit` y cobertura opcional |
+| `dependabot-consolidate.yml` | workflow reutilizable | Ejecuta `consolidate-dependabot` con `claude-code-action` |
+| `templates/` | ficheros | Plantilla de PR, `dependabot.yml`, workflows que llaman a los reutilizables, git hooks y reglas `deny` |
+
+## Instalación
+
+```bash
+claude plugin marketplace add SarayBalbuena/saray-plugins
+claude plugin install repo-standards@saray-plugins --scope user
+```
+
+En cada repo, ejecuta `/repo-standards:bootstrap-repo`. Añade lo que falte, conserva lo propio del repo y abre un PR.
+
+## Workflows reutilizables
+
+Cada repo solo tiene un fichero corto que llama a la versión fijada:
+
+```yaml
+jobs:
+  conventions:
+    uses: SarayBalbuena/repo-standards-plugin/.github/workflows/pr-conventions.yml@v1
+```
+
+La consolidación de Dependabot necesita, en cada repo, el secreto `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`). El secreto `DEPENDABOT_PR_TOKEN` es opcional: con un PAT, el CI se ejecuta en el PR consolidado.
+
+Para que el check `PR conventions` bloquee el merge, márcalo como obligatorio en la protección de la rama `main` de cada repo.
+
+## Versiones
+
+Los repos usan la etiqueta `v1`. Un cambio compatible mueve `v1`, y un cambio que rompe crea `v2`.
