@@ -1,64 +1,65 @@
 # repo-standards
 
-Plugin de Claude Code y workflows de GitHub con las normas comunes de mis repos: pull requests, commits, ramas, consolidación de Dependabot y el esqueleto de `.github`.
+Claude Code plugin and GitHub workflows with the shared rules of my repos: pull requests, commits, branches, Dependabot consolidation and the `.github` skeleton.
 
-## Normas
+## Rules
 
-- **Ramas**: `<tipo>/<descripcion-en-kebab>`. Nunca se hace commit ni push en `main`.
-- **Commits**: Conventional Commits, `tipo(scope): resumen en minúsculas`, con scope opcional y sin punto final.
-- **Títulos de PR**: `[TIPO] - Resumen`. Es el commit que queda en `main` tras el squash.
-- **Cuerpo de PR**: la plantilla del repo, con `Context`, `List of changes` y `Type of change` marcado.
-- **Tipos**: `feat`, `fix`, `refactor`, `style`, `test`, `docs`, `chore` y `perf`.
-- **Merge**: siempre lo hace una persona. Ni los skills ni los workflows hacen merge.
-- **Ramas mergeadas**: se borran solas (*Automatically delete head branches*). En los PR apilados, GitHub mueve el PR hijo a `main`.
+- **Branches**: `<type>/<kebab-description>`. Never commit or push on `main`.
+- **Commits**: Conventional Commits, `type(scope): lowercase summary`, scope optional, no trailing period.
+- **PR titles**: `[TYPE] - Summary`. It becomes the commit on `main` after the squash.
+- **PR body**: the repo's template, with `Context`, `List of changes` and `Type of change` ticked.
+- **Types**: `feat`, `fix`, `refactor`, `style`, `test`, `docs`, `chore` and `perf`.
+- **Merge**: always done by a person. Neither the skills nor the workflows merge.
+- **Merged branches**: deleted automatically (*Automatically delete head branches*). In stacked PRs, GitHub moves the child PR to `main`.
+- **Language**: commits, PRs, issues, docs, acceptance criteria and code comments are written in English.
 
-## Qué incluye
+## What it includes
 
-| Pieza | Dónde | Qué hace |
+| Piece | Where | What it does |
 | --- | --- | --- |
-| `create-pull-request` | skill | Rama, commits, verificación, push y PR según las normas |
-| `consolidate-dependabot` | skill | Une los PR de Dependabot en uno, arregla lo que rompen y cierra los originales |
-| `bootstrap-repo` | skill | Instala el esqueleto en un repo o compara uno existente con él |
-| `block_main.py` | hook | Bloquea a Claude los commits en `main` y los push a `main`. Analiza cada subcomando por separado (`cd`, `git -C`, heredocs), con tests en `tests/` |
-| `pr-conventions.yml` | workflow reutilizable | Comprueba título, rama, cuerpo y commits del PR |
-| `ci-node-pnpm.yml` | workflow reutilizable | lint → build → test, con `pnpm audit` y cobertura opcional |
-| `dependabot-consolidate.yml` | workflow reutilizable | Ejecuta `consolidate-dependabot` con `claude-code-action` |
-| `templates/` | ficheros | Plantilla de PR, `dependabot.yml`, workflows que llaman a los reutilizables, git hooks, reglas `deny` y el ruleset que protege `main` |
+| `create-pull-request` | skill | Branch, commits, verification, review, push and PR following the rules |
+| `consolidate-dependabot` | skill | Combines the Dependabot PRs into one, fixes what they break and closes the originals |
+| `bootstrap-repo` | skill | Installs the skeleton in a repo, or compares an existing one with it |
+| `block_main.py` | hook | Stops Claude from committing on `main` and pushing to `main`. Checks each sub-command on its own (`cd`, `git -C`, heredocs), with tests in `tests/` |
+| `pr-conventions.yml` | reusable workflow | Checks the PR title, branch, body, commits and issue link |
+| `ci-node-pnpm.yml` | reusable workflow | lint → build → test, with `pnpm audit` and optional coverage |
+| `dependabot-consolidate.yml` | reusable workflow | Runs `consolidate-dependabot` with `claude-code-action` |
+| `templates/` | files | PR template, TODO issue template, `dependabot.yml`, workflows that call the reusable ones, git hooks, `deny` rules, the repo extensions file and the ruleset that protects `main` |
 
 ## Issues
 
-Lo pendiente vive en issues de GitHub, nunca en notas sueltas.
+Pending work lives in GitHub issues, never in loose notes.
 
-| Momento | Qué se hace |
+| When | What to do |
 | --- | --- |
-| Algo se deja para luego ("déjalo como TODO") | Issue con la etiqueta `todo` en el repo donde va el trabajo, con la plantilla `.github/ISSUE_TEMPLATE/todo.md`: contexto, causa, qué decidir, alternativa mientras tanto y cuándo está hecho. |
-| Se empieza a trabajar en ella | Se asigna, lleva la etiqueta `in progress` y la rama es `<tipo>/<número>-<descripcion>`, por ejemplo `fix/78-extra-surnames`. |
-| El PR la termina | `Closes #<número>` en el cuerpo: GitHub la cierra al mergear. |
-| El PR hace solo una parte | `Refs #<número>` y, tras el merge, un comentario en la issue con lo hecho y lo que falta. |
-| Se para sin terminar | Se quita `in progress` y se comenta dónde quedó. |
-| Se hizo por otro lado o se descarta | Se cierra como `completed` o `not planned`, con un comentario que lo explica. |
+| Something is left for later ("leave it as a TODO") | An issue labelled `todo` in the repo where the work belongs, from the template `.github/ISSUE_TEMPLATE/todo.md`: context, cause, what to decide, workaround meanwhile and when it is done. |
+| Work on it starts | Assign it, label it `in progress`, and name the branch `<type>/<number>-<description>`, for example `fix/78-extra-surnames`. |
+| The PR finishes it | `Closes #<number>` in the body: GitHub closes it on merge. |
+| The PR does only part | `Refs #<number>` and, after the merge, a comment on the issue with what is done and what is left. |
+| Work stops unfinished | Remove `in progress` and comment where it was left. |
+| Done another way, or dropped | Close it as `completed` or `not planned`, with a comment that explains why. |
 
-`pr-conventions` lo comprueba: si la rama empieza por un número, el PR tiene que enlazar esa issue con `Closes`, `Fixes`, `Resolves` o `Refs`.
+`pr-conventions` checks it: if the branch starts with a number, the PR must link that issue with `Closes`, `Fixes`, `Resolves` or `Refs`.
 
-## Normas propias de cada repo
+## Repo-specific rules
 
-Cada repo puede tener `.claude/repo-standards.md` (plantilla en `templates/claude/repo-standards.md`) con lo que solo vale para él: comandos, pasos antes del commit, scopes, secciones extra del PR, cuidados al actualizar dependencias y convenciones de código. Los skills lo leen antes de actuar.
+Each repo can have `.claude/repo-standards.md` (template in `templates/claude/repo-standards.md`) with what applies only to it: commands, steps before committing, scopes, extra PR sections, care when upgrading dependencies and code conventions. The skills read it before acting.
 
-- Añade o endurece normas; nunca relaja las comunes (nada en `main`, sin force push, sin merge salvo petición, formato comprobado en CI).
-- Sustituye a las copias de los skills dentro del repo: `bootstrap-repo` pasa lo propio de esas copias a este fichero y las quita, para que siempre se use la versión del plugin.
+- It adds rules or makes them stricter; it never relaxes the shared ones (nothing on `main`, no force-push, no merge unless asked, the format checked in CI).
+- It replaces copies of the skills inside the repo: `bootstrap-repo` moves what is specific in those copies into this file and removes them, so the plugin's version is always used.
 
-## Instalación
+## Installation
 
 ```bash
 claude plugin marketplace add SarayBalbuena/saray-plugins
 claude plugin install repo-standards@saray-plugins --scope user
 ```
 
-En cada repo, ejecuta `/repo-standards:bootstrap-repo`. Añade lo que falte, conserva lo propio del repo y abre un PR.
+In each repo, run `/repo-standards:bootstrap-repo`. It adds what is missing, keeps what is specific to the repo and opens a PR.
 
-## Workflows reutilizables
+## Reusable workflows
 
-Cada repo solo tiene un fichero corto que llama a la versión fijada:
+Each repo only has a short file that calls the pinned version:
 
 ```yaml
 jobs:
@@ -66,23 +67,23 @@ jobs:
     uses: SarayBalbuena/repo-standards-plugin/.github/workflows/pr-conventions.yml@v1
 ```
 
-La consolidación de Dependabot necesita, en cada repo, el secreto `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`). El secreto `DEPENDABOT_PR_TOKEN` es opcional: con un PAT, el CI se ejecuta en el PR consolidado.
+Dependabot consolidation needs, in each repo, the secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`) and the secret `DEPENDABOT_PR_TOKEN` (a PAT): without it the consolidated PR cannot be opened, or CI does not run on it and the `main` ruleset blocks its merge.
 
-## Protección de `main`
+## Protecting `main`
 
-`templates/github/ruleset-main.json` es un *ruleset* de GitHub para la rama por defecto:
+`templates/github/ruleset-main.json` is a GitHub ruleset for the default branch:
 
-- No se puede borrar la rama ni hacer force push.
-- Todo cambio entra por un PR, con merge por squash y las conversaciones resueltas.
-- Los checks `verify / verify` y `conventions / conventions` tienen que estar en verde y al día con `main`.
-- No exige aprobaciones, así que puedes mergear tus propios PR.
+- The branch cannot be deleted or force-pushed.
+- Every change goes through a PR, merged with squash and with conversations resolved.
+- The checks `verify / verify` and `conventions / conventions` must be green and up to date with `main`.
+- It requires no approvals, so you can merge your own PRs.
 
-`bootstrap-repo` lo aplica después de migrar el repo, porque antes esos checks no existen. A mano se puede importar en *Settings → Rules → Rulesets → New ruleset → Import a ruleset*, o aplicar con:
+`bootstrap-repo` applies it after migrating the repo, because those checks do not exist before. By hand, import it in *Settings → Rules → Rulesets → New ruleset → Import a ruleset*, or apply it with:
 
 ```bash
 gh api --method POST repos/<owner>/<repo>/rulesets --input templates/github/ruleset-main.json
 ```
 
-## Versiones
+## Versions
 
-Los repos usan la etiqueta `v1`. Un cambio compatible mueve `v1`, y un cambio que rompe crea `v2`.
+Repos use the `v1` tag. A compatible change moves `v1`; a breaking change creates `v2`. Bump `version` in `.claude-plugin/plugin.json` on every change, so `claude plugin update` picks it up.

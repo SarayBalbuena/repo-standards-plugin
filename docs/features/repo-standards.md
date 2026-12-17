@@ -1,95 +1,95 @@
 # Feature: repo-standards
 
-**Estado**: En progreso | **Última actualización**: 2026-12-17
-**Alcance**: ruta/pantalla: plugin de Claude Code (skills, hook) + workflows reutilizables de GitHub + `templates/` | mercados/variantes: repos de la cuenta `SarayBalbuena` con Node + pnpm (hoy `wind-tunnel-registry-backend` y `wind-tunnel-registry-frontend`) | dispositivos: no aplica (CLI y GitHub Actions)
-**Fuente**: petición del usuario
+**Status**: In progress | **Last updated**: 2026-12-17
+**Scope**: route/screen: Claude Code plugin (skills, hook) + reusable GitHub workflows + `templates/` | markets/variants: repos of the `SarayBalbuena` account with Node + pnpm (today `wind-tunnel-registry-backend` and `wind-tunnel-registry-frontend`) | devices: not applicable (CLI and GitHub Actions)
+**Source**: user request
 
-## Historia de Usuario
-- **Como** dueña de varios repos
-- **Quiero** las mismas normas de PR, commits, ramas, CI y Dependabot en todos, desde cualquier terminal
-- **Para** no copiar ficheros a mano ni que cada repo se desvíe
+## User Story
+- **As the** owner of several repos
+- **I want** the same PR, commit, branch, CI and Dependabot rules in all of them, from any terminal
+- **So that** I don't copy files by hand and no repo drifts
 
-## Criterios de Aceptación
-<!-- layer: ac = comprobable en GitHub/Claude Code real · regression = test automático del repo · manual = lo juzga una persona -->
-- [ ] **AC-01: Título de PR** `layer: ac` `critical`
-  - **Dado** un PR a `main` en un repo que llama a `pr-conventions.yml@v1`
-  - **Cuando** el título es `fix: algo`, `[FEAT] -  doble espacio` o `[FEAT] - Termina en punto.`
-  - **Entonces** el job `conventions` falla con el error "Title must look like '[FEAT] - Short summary'…"; con `[FIX] - Import sessions` o `[CHORE][FEAT] - Setup swagger` pasa. `derived`: "para tener las mismas normas"
+## Acceptance Criteria
+<!-- layer: ac = checkable on real GitHub/Claude Code · regression = automated test in the repo · manual = judged by a person -->
+- [ ] **AC-01: PR title** `layer: ac` `critical`
+  - **Given** a PR to `main` in a repo that calls `pr-conventions.yml@v1`
+  - **When** the title is `fix: something`, `[FEAT] -  double space` or `[FEAT] - Ends with a period.`
+  - **Then** the `conventions` job fails with "Title must look like '[FEAT] - Short summary'…"; `[FIX] - Import sessions` or `[CHORE][FEAT] - Setup swagger` pass. `derived`: "to have the same rules"
 
-- [ ] **AC-02: Rama del PR** `layer: ac`
-  - **Dado** un PR a `main`
-  - **Cuando** la rama es `Fix/Foo` o `feature-x`
-  - **Entonces** el check falla con "Branch must be <type>/<kebab-desc>"; con `fix/own-accounts-same-name` pasa. `derived`
+- [ ] **AC-02: PR branch** `layer: ac`
+  - **Given** a PR to `main`
+  - **When** the branch is `Fix/Foo` or `feature-x`
+  - **Then** the check fails with "Branch must be <type>/<kebab-desc>"; `fix/own-accounts-same-name` passes. `derived`
 
-- [ ] **AC-03: Cuerpo del PR** `layer: ac`
-  - **Dado** un PR a `main`
-  - **Cuando** el cuerpo no tiene `## Context` o `## List of changes`, contiene `Fixes feature` o `Please include a short summary`, o no tiene ninguna casilla `- [x]`
-  - **Entonces** el check falla con el error de esa sección. `derived`
+- [ ] **AC-03: PR body** `layer: ac`
+  - **Given** a PR to `main`
+  - **When** the body has no `## Context` or `## List of changes`, contains `Fixes feature` or `Please include a short summary`, or has no `- [x]` box
+  - **Then** the check fails with the error for that section. `derived`
 
-- [ ] **AC-04: Formato de commit unificado** `layer: ac` `critical`
-  - **Dado** un PR con un commit `Update readme` o `Fix: Capital`
-  - **Cuando** corre el check
-  - **Entonces** falla y lista ese commit; `feat(entries): add delete dialog`, `fix: something`, `Merge branch 'main'`, `Revert "feat: add x"`, `fixup! feat: add x` y `squash! feat: add x` pasan; `Revert stuff` falla. `derived`: "el formato del commit igual para los dos"
-  - *Revisión 2026-12-17*: el CI acepta las mismas excepciones que el hook local (`Revert "`, `fixup! `, `squash! `), que antes rechazaba.
+- [ ] **AC-04: Same commit format everywhere** `layer: ac` `critical`
+  - **Given** a PR with a commit `Update readme` or `Fix: Capital`
+  - **When** the check runs
+  - **Then** it fails and lists that commit; `feat(entries): add delete dialog`, `fix: something`, `Merge branch 'main'`, `Revert "feat: add x"`, `fixup! feat: add x` and `squash! feat: add x` pass; `Revert stuff` fails. `derived`: "the same commit format for both"
+  - *Revision 2026-12-17*: CI accepts the same exemptions as the local hook (`Revert "`, `fixup! `, `squash! `), which it used to reject.
 
-- [ ] **AC-05: Hook local de commit** `layer: regression`
-  - **Dado** `.githooks/commit-msg` del esqueleto
-  - **Cuando** el mensaje es `Fix: Capital`, `feat: ends with period.` o `update readme`
-  - **Entonces** sale con código 1; con `feat(entries): add delete dialog`, `fix: something`, `Merge branch 'main'`, `Revert "feat: add x"`, `fixup! feat: add x` o `squash! feat: add x` sale con 0; con `Revert stuff` sale con 1. `tests/test_hooks.py` comprueba que el hook y el CI aceptan y rechazan los mismos mensajes. `derived`
-  - *Revisión 2026-12-17*: `Revert` solo está exento con el formato de `git revert` (`Revert "…"`).
+- [ ] **AC-05: Local commit hook** `layer: regression`
+  - **Given** `.githooks/commit-msg` from the skeleton
+  - **When** the message is `Fix: Capital`, `feat: ends with period.` or `update readme`
+  - **Then** it exits with 1; with `feat(entries): add delete dialog`, `fix: something`, `Merge branch 'main'`, `Revert "feat: add x"`, `fixup! feat: add x` or `squash! feat: add x` it exits with 0; with `Revert stuff` it exits with 1. `tests/test_hooks.py` checks that the hook and CI accept and reject the same messages. `derived`
+  - *Revision 2026-12-17*: `Revert` is exempt only in the `git revert` format (`Revert "…"`).
 
-- [ ] **AC-06: Claude no hace commit ni push en main** `layer: regression` `critical`
-  - **Dado** el hook `hooks/block_main.py` del plugin, que analiza cada subcomando en el directorio donde corre (`cd <repo> &&`, `git -C <repo>`)
-  - **Cuando** Claude ejecuta `git commit` o `git push -u origin HEAD` en un repo en `main`, o `git push origin main`, `HEAD:main`, `+main` o `--all` desde cualquier rama
-  - **Entonces** sale con código 2 y el mensaje "Blocked: never …"; en una rama de feature, `git commit` y `git push -u origin HEAD` salen con 0, igual que `git push origin v1` desde `main`, `git push -u origin HEAD; gh pr create --base main` y el texto de heredocs o comillas que mencione `git push origin main`. `derived`
-  - *Revisión 2026-12-17*: antes se saltaba con `git -C` y `cd … &&`, y bloqueaba `gh pr create --base main` en el mismo comando que un push.
+- [ ] **AC-06: Claude does not commit or push on main** `layer: regression` `critical`
+  - **Given** the plugin hook `hooks/block_main.py`, which checks each sub-command in the directory it runs in (`cd <repo> &&`, `git -C <repo>`)
+  - **When** Claude runs `git commit` or `git push -u origin HEAD` in a repo on `main`, or `git push origin main`, `HEAD:main`, `+main` or `--all` from any branch
+  - **Then** it exits with 2 and the message "Blocked: never …"; on a feature branch, `git commit` and `git push -u origin HEAD` exit with 0, as do `git push origin v1` from `main`, `git push -u origin HEAD; gh pr create --base main`, and heredoc or quoted text that mentions `git push origin main`. `derived`
+  - *Revision 2026-12-17*: it used to be bypassed with `git -C` and `cd … &&`, and blocked `gh pr create --base main` in the same command as a push.
 
-- [ ] **AC-07: Esqueleto con bootstrap-repo** `layer: ac`
-  - **Dado** un repo sin alguno de los ficheros del esqueleto
-  - **Cuando** se ejecuta `/repo-standards:bootstrap-repo`
-  - **Entonces** se crea la rama `chore/repo-standards`, se añaden los ficheros que faltan conservando lo propio del repo, y se abre un PR `[CHORE] - Adopt the shared repo standards` sin merge. `derived`: "el esqueleto etc"
+- [ ] **AC-07: Skeleton with bootstrap-repo** `layer: ac`
+  - **Given** a repo missing some skeleton file
+  - **When** `/repo-standards:bootstrap-repo` runs
+  - **Then** the branch `chore/repo-standards` is created, the missing files are added keeping what is specific to the repo, and a PR `[CHORE] - Adopt the shared repo standards` is opened without merging. `derived`: "the skeleton etc."
 
-- [ ] **AC-08: Consolidación de Dependabot reutilizable** `layer: ac`
-  - **Dado** un repo que llama a `dependabot-consolidate.yml@v1` con `secrets: inherit` y tiene `CLAUDE_CODE_OAUTH_TOKEN`
-  - **Cuando** el miércoles a las 08:00 UTC hay PR abiertos de Dependabot
-  - **Entonces** se abre un único PR `[CHORE] - Consolidate dependency updates (YYYY-MM-DD)`, se cierran los PR incluidos y el PR consolidado no se mergea. Con 0 PR de Dependabot el job `consolidate` no corre. `derived`: "tema de consolidacion del dependabot"
-  - *Revisión 2026-12-17*: si al terminar no hay ningún PR `chore/dependabot-updates-*` abierto, el job falla con "No open chore/dependabot-updates-* PR after the run…"; sin `DEPENDABOT_PR_TOKEN` avisa de que el CI no correrá en el PR. Antes terminaba en verde sin PR (backend, run 50069519293).
+- [ ] **AC-08: Reusable Dependabot consolidation** `layer: ac`
+  - **Given** a repo that calls `dependabot-consolidate.yml@v1` with `secrets: inherit` and has `CLAUDE_CODE_OAUTH_TOKEN`
+  - **When** there are open Dependabot PRs on Wednesday at 08:00 UTC
+  - **Then** a single PR `[CHORE] - Consolidate dependency updates (YYYY-MM-DD)` is opened, the included PRs are closed and the consolidated PR is not merged. With 0 Dependabot PRs the `consolidate` job does not run. `derived`: "the Dependabot consolidation topic"
+  - *Revision 2026-12-17*: if no `chore/dependabot-updates-*` PR is open at the end, the job fails with "No open chore/dependabot-updates-* PR after the run…"; without `DEPENDABOT_PR_TOKEN` it warns that CI will not run on the PR. It used to end green without a PR (backend, run 50069519293).
 
-- [ ] **AC-09: CI común** `layer: ac`
-  - **Dado** un repo que llama a `ci-node-pnpm.yml@v1`
-  - **Cuando** se abre un PR
-  - **Entonces** corren con Node 24 (o el `node-version` dado) `pnpm audit --prod --audit-level=high`, lint, build y `pnpm exec vitest run` (o el `test-command` dado), en ese orden, con acciones que corren en Node 24 (`actions/checkout@v5`, `actions/setup-node@v5`, `pnpm/action-setup@v5`), sin el aviso de Node 20. `derived`
-  - *Revisión 2026-12-17*: Node 22 → 24 por defecto. "hay que subir node, está en la 20 y eso vulnerable"
+- [ ] **AC-09: Shared CI** `layer: ac`
+  - **Given** a repo that calls `ci-node-pnpm.yml@v1`
+  - **When** a PR is opened
+  - **Then** on Node 24 (or the given `node-version`) it runs `pnpm audit --prod --audit-level=high`, lint, build and `pnpm exec vitest run` (or the given `test-command`), in that order, with actions that run on Node 24 (`actions/checkout@v5`, `actions/setup-node@v5`, `pnpm/action-setup@v5`), without the Node 20 warning. `derived`
+  - *Revision 2026-12-17*: default Node 22 → 24. "Node has to be upgraded, it is on 20 and that is vulnerable"
 
-- [ ] **AC-15: Las ramas mergeadas se borran solas** `layer: ac`
-  - **Dado** un repo con *Automatically delete head branches* activado (`delete_branch_on_merge: true`), como hace `bootstrap-repo` tras pedir confirmación
-  - **Cuando** se hace squash and merge de un PR
-  - **Entonces** su rama desaparece del remoto sin `--delete-branch`; si otro PR estaba apilado encima, GitHub lo mueve a `main` en vez de cerrarlo. `derived`: "las ramas se tienen que borrar solas cuando se hace squash and merge"
+- [ ] **AC-15: Merged branches delete themselves** `layer: ac`
+  - **Given** a repo with *Automatically delete head branches* on (`delete_branch_on_merge: true`), as `bootstrap-repo` sets after asking
+  - **When** a PR is squash-merged
+  - **Then** its branch disappears from the remote without `--delete-branch`; if another PR was stacked on it, GitHub moves it to `main` instead of closing it. `derived`: "branches have to delete themselves when squash and merge is done"
 
-- [ ] **AC-16: CI del propio plugin** `layer: ac`
-  - **Dado** un PR a `main` en `repo-standards-plugin`
-  - **Cuando** corre `Plugin CI`
-  - **Entonces** ejecuta `python3 -m unittest discover -s tests`, comprueba que todos los JSON y YAML se leen y ejecuta `claude plugin validate .`; si algo falla, el job `verify` falla. `derived`
+- [ ] **AC-16: The plugin's own CI** `layer: ac`
+  - **Given** a PR to `main` in `repo-standards-plugin`
+  - **When** `Plugin CI` runs
+  - **Then** it runs `python3 -m unittest discover -s tests`, checks that every JSON and YAML file parses and runs `claude plugin validate .`; if anything fails, the `verify` job fails. `derived`
 
-- [ ] **AC-17: Normas propias del repo** `layer: ac`
-  - **Dado** un repo con `.claude/repo-standards.md` que pide, por ejemplo, `pnpm lint:fix` antes de lint y el skill `verify-code` antes de cada commit
-  - **Cuando** se ejecuta `repo-standards:create-pull-request` o `consolidate-dependabot`
-  - **Entonces** el skill lee ese fichero antes de actuar y ejecuta esos pasos y comandos además de los comunes; si el fichero pidiera relajar una regla dura (commit en `main`, force push, merge sin petición), aplica la regla dura y lo dice. `derived`: "se añade algo que haya algún archivo para añadir las normas propias extendidas"
+- [ ] **AC-17: Repo-specific rules** `layer: ac`
+  - **Given** a repo with `.claude/repo-standards.md` that asks, for example, for `pnpm lint:fix` before lint and the `verify-code` skill before every commit
+  - **When** `repo-standards:create-pull-request` or `consolidate-dependabot` runs
+  - **Then** the skill reads that file before acting and runs those steps and commands on top of the shared ones; if the file asked to relax a hard rule (commit on `main`, force-push, merge without being asked), it applies the hard rule and says so. `derived`: "add some file where each repo's own extended rules go"
 
-- [ ] **AC-18: Sin copias de los skills comunes** `layer: ac`
-  - **Dado** un repo con copias propias de `create-pull-request` o `consolidate-dependabot` en `.claude/skills/`
-  - **Cuando** se ejecuta `bootstrap-repo` y el usuario lo acepta
-  - **Entonces** todo lo propio de esas copias pasa a `.claude/repo-standards.md` y las copias se borran, de modo que se usan los skills del plugin. `derived`: "las skills repetidas deben utilizar lo nuevo"
+- [ ] **AC-18: No copies of the shared skills** `layer: ac`
+  - **Given** a repo with its own copies of `create-pull-request` or `consolidate-dependabot` in `.claude/skills/`
+  - **When** `bootstrap-repo` runs and the user agrees
+  - **Then** everything specific in those copies moves to `.claude/repo-standards.md` and the copies are deleted, so the plugin's skills are used. `derived`: "the repeated skills must use the new ones"
 
-- [ ] **AC-19: Ciclo de vida de las issues** `layer: ac`
-  - **Dado** trabajo pendiente en uno de los repos
-  - **Cuando** se deja para luego, se empieza, se termina con un PR, se hace solo en parte o se descarta
-  - **Entonces** hay una issue con la etiqueta `todo` (plantilla `.github/ISSUE_TEMPLATE/todo.md`); al empezar se asigna y lleva `in progress` y la rama es `<tipo>/<número>-…`; el PR que la termina dice `Closes #<número>` y el merge la cierra; uno parcial dice `Refs #<número>` y deja un comentario con lo que falta; si se descarta se cierra como `not planned` con el motivo. `derived`: "para el tema de las issues cuando ya se hayan hecho o se estén haciendo pon normas donde toca"
+- [ ] **AC-19: Issue lifecycle** `layer: ac`
+  - **Given** pending work in one of the repos
+  - **When** it is left for later, started, finished with a PR, done only in part or dropped
+  - **Then** there is an issue labelled `todo` (template `.github/ISSUE_TEMPLATE/todo.md`); when work starts it is assigned and labelled `in progress` and the branch is `<type>/<number>-…`; the PR that finishes it says `Closes #<number>` and the merge closes it; a partial one says `Refs #<number>` and leaves a comment with what is left; if dropped it is closed as `not planned` with the reason. `derived`: "for issues that are done or in progress, put rules where they belong"
 
-- [ ] **AC-20: El CI exige enlazar la issue** `layer: regression`
-  - **Dado** un PR desde `fix/78-extra-surnames`
-  - **Cuando** corre `pr-conventions`
-  - **Entonces** falla con "Branch is for issue #78: add 'Closes #78' (or 'Refs #78' …)" si el cuerpo no tiene `Closes|Fixes|Resolves|Refs #78`; `Closes #789` no cuenta; una rama sin número al principio no lo exige. `derived`
+- [ ] **AC-20: CI requires the issue link** `layer: regression`
+  - **Given** a PR from `fix/78-extra-surnames`
+  - **When** `pr-conventions` runs
+  - **Then** it fails with "Branch is for issue #78: add 'Closes #78' (or 'Refs #78' …)" if the body has no `Closes|Fixes|Resolves|Refs #78`; `Closes #789` does not count; a branch that does not start with a number does not require it. `derived`
 
 - [ ] **AC-21: Review before the PR** `layer: ac`
   - **Given** a change ready to commit in any of the repos
@@ -99,35 +99,36 @@
 - [ ] **AC-22: Everything written in English** `layer: ac`
   - **Given** a user who asks in Spanish or any other language
   - **When** Claude writes commits, PR titles and bodies, issues, docs, acceptance criteria or code comments through these skills
-  - **Then** all of it is in English; only Claude's replies to the user follow the user's language. `derived`: "it has to always write it in English, even if I ask in Spanish"
+  - **Then** all of it is in English; only Claude's replies to the user follow the user's language. This plugin's README and this file are in English too. `derived`: "it has to always write it in English, even if I ask in Spanish"
+  - *Revision 2026-12-17*: README and AC-01 to AC-20 translated (issue #10).
 
-## Edge Cases y Validaciones
-- [ ] **AC-10: PR de bots** `layer: ac`
-  - **Dado** un PR abierto por `dependabot[bot]` u otro `*[bot]`
-  - **Cuando** corre `pr-conventions`
-  - **Entonces** termina en éxito con "Bot PR, skipped.". `derived`
+## Edge Cases and Validations
+- [ ] **AC-10: Bot PRs** `layer: ac`
+  - **Given** a PR opened by `dependabot[bot]` or another `*[bot]`
+  - **When** `pr-conventions` runs
+  - **Then** it succeeds with "Bot PR, skipped.". `derived`
 
-- [ ] **AC-11: Versión del plugin en la consolidación** `layer: ac`
-  - **Dado** `plugin-ref: v1`
-  - **Cuando** corre la consolidación
-  - **Entonces** se instala el plugin desde un checkout local de `SarayBalbuena/repo-standards-plugin` en `v1` (`plugin_marketplaces: ./.repo-standards-plugin`), porque `claude-code-action` solo acepta URLs que terminan en `.git`. `derived`
+- [ ] **AC-11: Plugin version in the consolidation** `layer: ac`
+  - **Given** `plugin-ref: v1`
+  - **When** the consolidation runs
+  - **Then** the plugin is installed from a local checkout of `SarayBalbuena/repo-standards-plugin` at `v1` (`plugin_marketplaces: ./.repo-standards-plugin`), because `claude-code-action` only accepts URLs that end in `.git`. `derived`
 
-- [ ] **AC-12: Solo repos propios y sin nada ajeno** `layer: manual`
-  - **Dado** el contenido del plugin
-  - **Cuando** se revisa
-  - **Entonces** no contiene skills ni referencias de Bluebox ni de otra organización. `derived`: "solo mis repos de aqui … nada de seat code"
+- [ ] **AC-12: Only own repos, nothing from others** `layer: manual`
+  - **Given** the plugin's content
+  - **When** it is reviewed
+  - **Then** it contains no Bluebox skills or references, nor anything from another organization. `derived`: "only my repos from here … nothing from SEAT:CODE"
 
-- [ ] **AC-13: Protección de main** `layer: ac` `critical`
-  - **Dado** un repo migrado al que se aplica `templates/github/ruleset-main.json`
-  - **Cuando** se intenta borrar `main`, hacer force push a `main`, hacer push directo a `main`, o mergear un PR con `verify / verify` o `conventions / conventions` en rojo, desactualizado o sin squash
-  - **Entonces** GitHub lo rechaza; un PR con los dos checks en verde, al día y con squash se mergea sin aprobaciones. `gh api repos/<owner>/<repo>/rules/branches/main` lista `deletion`, `non_fast_forward`, `pull_request` y `required_status_checks`. `derived`: "también debería proteger las ramas me haces un .json de configuración"
+- [ ] **AC-13: Protecting main** `layer: ac` `critical`
+  - **Given** a migrated repo with `templates/github/ruleset-main.json` applied
+  - **When** someone tries to delete `main`, force-push to `main`, push straight to `main`, or merge a PR with `verify / verify` or `conventions / conventions` red, out of date or without squash
+  - **Then** GitHub refuses it; a PR with both checks green, up to date and squashed merges without approvals. `gh api repos/<owner>/<repo>/rules/branches/main` lists `deletion`, `non_fast_forward`, `pull_request` and `required_status_checks`. `derived`: "it should also protect the branches, can you make me a configuration .json?"
 
-- [ ] **AC-14: No se aplica antes de migrar** `layer: manual`
-  - **Dado** un repo cuyos checks aún se llaman `test` o `conventions`
-  - **Cuando** se ejecuta `bootstrap-repo`
-  - **Entonces** no aplica el ruleset hasta que `ci.yml` y `pr-conventions.yml` llaman a los workflows comunes en `main`, y pide confirmación antes de aplicarlo. `derived`
+- [ ] **AC-14: Not applied before migrating** `layer: manual`
+  - **Given** a repo whose checks are still called `test` or `conventions`
+  - **When** `bootstrap-repo` runs
+  - **Then** it does not apply the ruleset until `ci.yml` and `pr-conventions.yml` call the shared workflows on `main`, and asks before applying it. `derived`
 
-## Comprobaciones manuales
-- [ ] `claude plugin validate .` pasa (hoy: solo aviso de icono ausente).
-- [ ] `delete_branch_on_merge` es `true` en backend, frontend y los repos de plugins.
-- [ ] El ruleset `main` está activo en cada repo migrado (sustituye al ruleset `main` desactivado que tienen hoy backend y frontend).
+## Manual checks
+- [ ] `claude plugin validate .` passes (today: only the missing icon warning).
+- [ ] `delete_branch_on_merge` is `true` in the backend, the frontend and the plugin repos.
+- [ ] The `main` ruleset is active in every migrated repo (backend and frontend since 2026-12-17).
