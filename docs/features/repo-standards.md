@@ -81,6 +81,16 @@
   - **Cuando** se ejecuta `bootstrap-repo` y el usuario lo acepta
   - **Entonces** todo lo propio de esas copias pasa a `.claude/repo-standards.md` y las copias se borran, de modo que se usan los skills del plugin. `derived`: "las skills repetidas deben utilizar lo nuevo"
 
+- [ ] **AC-19: Ciclo de vida de las issues** `layer: ac`
+  - **Dado** trabajo pendiente en uno de los repos
+  - **Cuando** se deja para luego, se empieza, se termina con un PR, se hace solo en parte o se descarta
+  - **Entonces** hay una issue con la etiqueta `todo` (plantilla `.github/ISSUE_TEMPLATE/todo.md`); al empezar se asigna y lleva `in progress` y la rama es `<tipo>/<número>-…`; el PR que la termina dice `Closes #<número>` y el merge la cierra; uno parcial dice `Refs #<número>` y deja un comentario con lo que falta; si se descarta se cierra como `not planned` con el motivo. `derived`: "para el tema de las issues cuando ya se hayan hecho o se estén haciendo pon normas donde toca"
+
+- [ ] **AC-20: El CI exige enlazar la issue** `layer: regression`
+  - **Dado** un PR desde `fix/78-extra-surnames`
+  - **Cuando** corre `pr-conventions`
+  - **Entonces** falla con "Branch is for issue #78: add 'Closes #78' (or 'Refs #78' …)" si el cuerpo no tiene `Closes|Fixes|Resolves|Refs #78`; `Closes #789` no cuenta; una rama sin número al principio no lo exige. `derived`
+
 ## Edge Cases y Validaciones
 - [ ] **AC-10: PR de bots** `layer: ac`
   - **Dado** un PR abierto por `dependabot[bot]` u otro `*[bot]`

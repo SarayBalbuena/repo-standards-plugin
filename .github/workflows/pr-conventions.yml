@@ -45,6 +45,13 @@ jobs:
           printf '%s' "$PR_BODY" | grep -q 'Please include a short summary' && err "Remove the template placeholder 'Please include a short summary…'."
           printf '%s' "$PR_BODY" | grep -Eq '^- +\[[xX]\] ' || err "Tick at least one box under '# Type of change'."
 
+          # Issue: a branch <type>/<N>-... works on issue #N, so the body links it
+          issue=$(printf '%s' "$PR_BRANCH" | sed -nE 's#^[a-z]+/([0-9]+)-.*#\1#p')
+          if [ -n "$issue" ]; then
+            printf '%s' "$PR_BODY" | grep -Eiq "(close[sd]?|fix(e[sd])?|resolve[sd]?|refs?) #$issue([^0-9]|\$)" \
+              || err "Branch is for issue #$issue: add 'Closes #$issue' (or 'Refs #$issue' if it only does part) to the body."
+          fi
+
           # Commits: Conventional Commits, <type>(<scope>)?: summary (merge, revert, fixup and squash commits are exempt, as in the commit-msg hook)
           bad=$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json commits \
                   --jq '.commits[].messageHeadline' \

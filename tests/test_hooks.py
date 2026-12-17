@@ -162,3 +162,29 @@ class CommitMessageTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class IssueLinkTest(unittest.TestCase):
+    """A branch <type>/<N>-... must link issue #N in the PR body."""
+
+    def run_rule(self, branch: str, body: str) -> bool:
+        workflow = PR_CONVENTIONS.read_text()
+        sed = re.search(r"sed -nE '([^']*)'", workflow).group(1)
+        grep = re.search(r'grep -Eiq "(\(close[^"]*)"', workflow).group(1)
+        script = (
+            f'issue=$(printf "%s" "$BRANCH" | sed -nE \'{sed}\'); '
+            f'[ -z "$issue" ] && exit 0; '
+            f'printf "%s" "$BODY" | grep -Eiq "{grep}"'
+        )
+        result = subprocess.run(["bash", "-c", script], env={**os.environ, "BRANCH": branch, "BODY": body})
+        return result.returncode == 0
+
+    def test_branch_for_an_issue_needs_the_link(self):
+        self.assertTrue(self.run_rule("fix/78-extra-surnames", "- Closes #78"))
+        self.assertTrue(self.run_rule("fix/78-extra-surnames", "- Refs #78, the rest later"))
+        self.assertTrue(self.run_rule("fix/78-extra-surnames", "- fixes #78"))
+        self.assertFalse(self.run_rule("fix/78-extra-surnames", "- Closes #789"))
+        self.assertFalse(self.run_rule("fix/78-extra-surnames", "- No link"))
+
+    def test_branch_without_a_number_needs_nothing(self):
+        self.assertTrue(self.run_rule("feat/history-scan-range", "- No link"))

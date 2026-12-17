@@ -28,6 +28,7 @@ git log --oneline main..HEAD
 
 - No changes and no commits ahead of `main` → stop: nothing to open.
 - Changes the current task did not make → ask which to include.
+- Find the issue the work belongs to: the user names it, the branch is `<type>/<N>-…`, or `gh issue list --state open` has one that matches. Use it in steps 2 and 6 (see *Issues*).
 
 ## 1. Classify the change
 
@@ -46,7 +47,7 @@ Optional **scope**: the main area touched, lowercase (`entries`, `auth`, `deps`,
 
 ## 2. Branch
 
-On `main`: `git switch -c <type>/<short-kebab-description>` (2–5 words, lowercase). On a feature branch: stay. If the name exists, add `-2`.
+On `main`: `git switch -c <type>/<short-kebab-description>` (2–5 words, lowercase), or `<type>/<N>-<short-kebab-description>` when it works on issue #N. On a feature branch: stay. If the name exists, add `-2`.
 
 **Keep PRs small.** Run `git diff --stat main...HEAD`. If it mixes unrelated concerns or passes ~500 changed lines (lockfiles excluded), propose a split before opening.
 
@@ -87,6 +88,7 @@ git push -u origin HEAD
 **Body**: the repo's `.github/pull_request_template.md`, filled in:
 - **Delete** the `# Description` placeholder text (`Fixes feature`, `Please include a short summary…`): the CI check fails on it.
 - Always keep `## Context` and `## List of changes`.
+- Link the issue as the first bullet of `## Context`: `Closes #N` when the PR finishes it (GitHub closes it on merge), `Refs #N` when it does only part. The CI check requires it when the branch is `<type>/<N>-…`.
 - Keep `## Testing` and `## Risk and how to revert` when the template has them.
 - Keep the whole `# Type of change` list and tick exactly the matching boxes.
 - `# UI/UX`: describe visual changes, or write "No UI changes."
@@ -96,6 +98,19 @@ Pass the body with `gh pr create --base main --title "[FEAT] - …" --body-file 
 - A PR already exists for the branch (`gh pr view --json url`) → push and report its URL.
 - No reviewers, labels or `--draft` unless asked. Never a bare `@name` in PR text.
 - Append the PR attribution line the session requires.
+
+### Issues
+
+Pending work lives in GitHub issues (label `todo`, template `.github/ISSUE_TEMPLATE/todo.md`). Keep their state true:
+
+| When | Do |
+| --- | --- |
+| Something is left for later ("déjalo como TODO") | `gh issue create --label todo` in the repo where the work belongs, with context, why, what to decide, workaround and done-when. Give the user the link. |
+| Work on it starts | `gh issue edit <N> --add-assignee "@me" --add-label "in progress"`; branch `<type>/<N>-…`. |
+| The PR finishes it | `Closes #N` in the body; the merge closes it. Nothing else. |
+| The PR does only part | `Refs #N` in the body, and after the merge `gh issue comment <N>` with what is done and what is left; keep `in progress` only while someone works on it. |
+| Work stops without finishing | `gh issue edit <N> --remove-label "in progress"` and a comment with where it was left. |
+| Done another way, or dropped | `gh issue close <N> --reason completed` or `--reason "not planned"`, with a comment that says why and links the commit or PR. |
 
 ### Stacked PRs
 
